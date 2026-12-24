@@ -1,42 +1,123 @@
 /*
-  All portfolio copy lives here. House rule carried over from the robotics repos:
-  every number is MEASURED (with what it was measured on) or labelled TARGET.
-  Sources: D:\playground\Robotics\docs (OVERVIEW-ONE-PAGE, ADDING-ARMS-AND-GRIPPERS,
-  ACCURACY-AND-SPEED, PROJECT_MEMORY) and D:\playground\switchon.io clone\README.
+  All portfolio copy lives here. House rule carried over from the project repos:
+  every number is MEASURED (with what it was measured on) or labelled as a sample
+  or a target. No client or maker names on the page.
+  Sources: Robotics/docs (OVERVIEW-ONE-PAGE, PROJECT_MEMORY, ADDING-ARMS-AND-GRIPPERS),
+  Event Sim/docs, machine viewer/docs, anomaly detection/docs in D:\playground.
 */
 
-export interface Stat {
-  value: string;
-  label: string;
-  note: string;
-}
-
-export const HERO_STATS: Stat[] = [
-  { value: "98%", label: "of real metal parts found in clutter", note: "82 of 84, hand-checked bench frames" },
-  { value: "0.8 s", label: "to onboard a new part from CAD", note: "no retraining, no photo shoot" },
-  { value: "0.1 s", label: "per look on the classical engine", note: "laptop CPU, no graphics card" },
-  { value: "₹0", label: "in paid robot-controller options", note: "poses over plain TCP / Modbus" },
-];
-
-export interface Engine {
-  tag: string;
+export interface Stop {
+  id: "plan" | "simulate" | "pick" | "inspect";
+  name: string;
+  sub: string;
   title: string;
   body: string;
-  points: string[];
+  proof: string;
 }
 
-export const ENGINES: Engine[] = [
+export const STOPS: Stop[] = [
   {
-    tag: "Engine A · Classical",
-    title: "Geometry-first, no AI required",
-    body: "For flat, repeatable parts the cell does not need a neural network. Depth geometry finds the part, its side and its grip point — deterministic, explainable, and fast on any office PC.",
-    points: ["0.1 s a look on CPU", "145 picks chosen on real frames, none on the wrong side", "No GPU, no training data"],
+    id: "plan",
+    name: "Plan",
+    sub: "the line",
+    title: "Plan the line. Prove it fits.",
+    body: "A desktop app that builds an electronics line machine by machine, checks it against the real floor and prints a dimensioned drawing. It works with no internet.",
+    proof: "You are flying through a sample line drawn by the app: 14 machines, 14.8 m.",
   },
   {
-    tag: "Engine B · AI 6D pose",
-    title: "CAD-conditioned AI for mixed bins",
-    body: "For tilted, mixed or overlapping parts: our own segmentation, identification and render-and-compare pose networks — trained only on synthetic data from CAD, so the weights are licence-clean.",
-    points: ["New SKU = one CAD file, 0.8 s", "Full 6-D pose (x, y, z, u, v, w)", "Exports to ONNX / OpenVINO for CPU"],
+    id: "simulate",
+    name: "Simulate",
+    sub: "the cell",
+    title: "Test the cell before you buy it.",
+    body: "A browser simulator that times every axis, then runs whole shifts with random stoppages to compare conveyors with a robot.",
+    proof: "Sample machines and sample times, with stoppages. Your cell will give its own answer.",
+  },
+  {
+    id: "pick",
+    name: "Pick",
+    sub: "the parts",
+    title: "Pick from a messy bin.",
+    body: "The camera rides on the arm. It finds the tub, photographs the pile and sends the robot to a part it can lift cleanly. This job uses geometry only, with no AI and no graphics card.",
+    proof: "Real arm, real parts, December 2026. Shown at double speed.",
+  },
+  {
+    id: "inspect",
+    name: "Inspect",
+    sub: "the result",
+    title: "Measure it. Check the surface.",
+    body: "One station gauges the dimensions, then looks for surface defects after learning from good parts only. If anything goes wrong, the part is rejected, never passed.",
+    proof: "The app running on synthetic rivets. Accuracy on real parts is still to be measured.",
+  },
+];
+
+export const SIM_BARS = [
+  { name: "Robot with two grippers", value: 540 },
+  { name: "Conveyors with queueing", value: 365 },
+];
+
+export interface Example {
+  id: string;
+  ai: boolean;
+  /** What the job is, on its button. */
+  job: string;
+  title: string;
+  why: string;
+  result: string;
+  /** Where the picture comes from, said plainly. */
+  source: string;
+  before: string;
+  after: string;
+  alt: string;
+}
+
+export const EXAMPLES: Example[] = [
+  {
+    id: "one-part",
+    ai: false,
+    job: "Pick one known part",
+    title: "One part, a full tub",
+    why: "Every part is the same, so the shape is known. The software looks for the hole and the flat face in the depth picture. That needs geometry, not a trained model.",
+    result: "11 of the 15 shapes it checked can be lifted now. Green goes first, blue can follow, and grey is left alone.",
+    source: "Real photo from the camera on the robot arm, December 2026",
+    before: "/line/ex-one-part-a.webp",
+    after: "/line/ex-one-part-b.webp",
+    alt: "A blue factory tub full of rusty star-shaped steel parts",
+  },
+  {
+    id: "measure",
+    ai: false,
+    job: "Measure a part",
+    title: "Sizes from a shadow",
+    why: "A lit background turns the part into a sharp outline. Measuring that outline is arithmetic you can check and calibrate. An AI guess would not be a ruler.",
+    result: "The length and the shank are inside tolerance. The head should be 6.000 mm and is not, so the part is rejected.",
+    source: "Rendered test part. Accuracy on real parts is still to be measured",
+    before: "/line/ex-measure-a.webp",
+    after: "/line/ex-measure-b.webp",
+    alt: "The black outline of a rivet on a white background",
+  },
+  {
+    id: "many-parts",
+    ai: true,
+    job: "Pick parts lying any way",
+    title: "Shiny parts, every direction",
+    why: "Each fitting looks different from every side, and shiny metal confuses the camera. A network trained on the CAD model works out how each one lies in 3D.",
+    result: "The coloured parts are the CAD model, drawn where the software says each one is. It was sure of 20 of the 37, and left the rest for the next look.",
+    source: "Real photo of 37 hydraulic fittings, with the software's own answer",
+    before: "/line/ex-many-parts-a.webp",
+    after: "/line/ex-many-parts-b.webp",
+    alt: "A brown tub with thirty-seven steel hydraulic fittings scattered in it",
+  },
+  {
+    id: "defect",
+    ai: true,
+    job: "Find a defect",
+    title: "Flaws nobody described",
+    why: "You can't write a rule for every crack and dent. The network studies good parts only, then points at whatever looks wrong.",
+    result: "Two cracks and a dent are found and marked. The three good washers pass.",
+    source: "Rendered test washers, judged by the trained network",
+    before: "/line/ex-defect-a.webp",
+    after: "/line/ex-defect-b.webp",
+    alt: "Six grey washers, three of them with small flaws",
   },
 ];
 
@@ -51,108 +132,42 @@ export interface Arm {
 }
 
 export const ARMS: Arm[] = [
-  { brand: "Epson", detail: "C8 · RC800 / RC700", status: "integrated", kind: "industrial" },
-  { brand: "Universal Robots", detail: "e-Series cobots", status: "ready", kind: "cobot" },
-  { brand: "ABB", detail: "IRC5 / OmniCore", status: "client", kind: "industrial" },
-  { brand: "FANUC", detail: "R-30iB controllers", status: "client", kind: "industrial" },
-  { brand: "KUKA", detail: "KRC4 / KRC5", status: "client", kind: "industrial" },
+  { brand: "Epson", detail: "C8 and C12", status: "integrated", kind: "industrial" },
+  { brand: "Universal Robots", detail: "e-Series", status: "ready", kind: "cobot" },
+  { brand: "ABB", detail: "IRC5, OmniCore", status: "client", kind: "industrial" },
+  { brand: "FANUC", detail: "R-30iB", status: "client", kind: "industrial" },
+  { brand: "KUKA", detail: "KRC4, KRC5", status: "client", kind: "industrial" },
   { brand: "Yaskawa", detail: "YRC1000", status: "client", kind: "industrial" },
-  { brand: "Dobot / Doosan", detail: "Cobots", status: "client", kind: "cobot" },
-  { brand: "Any PLC", detail: "Siemens, Mitsubishi, Delta… over Modbus TCP", status: "ready", kind: "plc" },
+  { brand: "Dobot, Doosan", detail: "Cobots", status: "client", kind: "cobot" },
+  { brand: "Any PLC", detail: "Over Modbus TCP", status: "ready", kind: "plc" },
 ];
 
-/** Only shown for arms past the "small client per brand" stage. */
+/** Shown only for what is past the "small client per brand" stage. */
 export const ARM_STATUS_LABEL: Partial<Record<ArmStatus, string>> = {
-  integrated: "Integrated",
+  integrated: "Proven on a real arm",
   ready: "Protocol ready",
 };
 
-export interface Reel {
-  id: string;
-  kind: "Digital twin" | "Our software" | "AI-generated concept" | "Real-arm pick";
-  title: string;
-  caption: string;
-  /** mp4 in /public. Leave undefined to show the poster only. */
-  src?: string;
-  poster: string;
-}
-
-/*
-  To add a recording: drop a short muted MP4 (H.264, <= 8 MB, ~10–30 s) in
-  public/robotics/ and add an entry here. Encode with:
-  ffmpeg -i in.mp4 -an -vf "scale=1280:-2,format=yuv420p" -c:v libx264 -crf 27 -movflags +faststart out.mp4
-*/
-export const REELS: Reel[] = [
-  {
-    id: "twin",
-    kind: "Digital twin",
-    title: "Eight picks on the Epson RC+ virtual controller",
-    caption: "Our vision PC serves each pose over TCP; the Epson C8 in RC+ runs the real SPEL+ program to pick every part. 4× speed.",
-    src: "/robotics/twin-rcplus.mp4",
-    poster: "/robotics/twin-rcplus.jpg",
-  },
-  {
-    id: "software",
-    kind: "Our software",
-    title: "Setup Studio and the operator screen, live",
-    caption: "The 3D depth view with every part's pose and verdict, then the Run screen serving picks while the twin moves. 2× speed.",
-    src: "/robotics/software-loop.mp4",
-    poster: "/robotics/hmi-depth-3d.jpg",
-  },
-];
-
-export const CONCEPT_REEL: Reel = {
-  id: "concept",
-  kind: "AI-generated concept",
-  title: "Where the inspection station is heading",
-  caption: "A generated concept of the vision station on a bearing line — PASS / REJECT per part, the PLC owns the ejector.",
-  src: "/robotics/concept-inspection.mp4",
-  poster: "/robotics/concept-inspection.jpg",
-};
-
-export const GALLERY = [
-  { src: "/robotics/hmi-depth-3d.jpg", label: "Our software", caption: "3D depth view — served and refused parts, with the reason for each" },
-  { src: "/robotics/fittings-spread.jpg", label: "Real frame", caption: "37 hydraulic fittings in a real tub, RealSense D435" },
-  { src: "/robotics/real-tub.jpg", label: "Real frame", caption: "Star gears — blue = cleared for picking" },
-  { src: "/robotics/sim-bin.jpg", label: "Simulation", caption: "Mixed fasteners rendered from CAD to train the vision" },
-];
-
-export interface Product {
-  id: string;
-  name: string;
-  kicker: string;
-  summary: string;
-  bullets: string[];
-  status: string;
-}
-
-export const PIPELINE = [
-  { n: "00", name: "Floor", what: "RANSAC plane fit — the bin floor and each part's true height", result: "fitted once per cell" },
-  { n: "01", name: "Segment", what: "Small U-Net on colour + height, split into instances", result: "98% found on real frames" },
-  { n: "02", name: "Identify", what: "Contrastive descriptor vs 128 rendered views per SKU", result: "new SKU in 0.8 s" },
-  { n: "03", name: "Pose", what: "Coarse 6-D pose from the matched view and camera intrinsics", result: "≈3° repeatable, lying flat" },
-  { n: "04", name: "Refine", what: "Render-and-compare network, three passes, depth snap", result: "≈3.7 mm median repeatability" },
-  { n: "05", name: "Grasp", what: "Authored grasps ranked by clearance against the live pile", result: "highest clear part first" },
-  { n: "06", name: "Hand-off", what: "One line over TCP / Modbus — the arm plans its own motion", result: "OK,conf,class,x,y,z,u,v,w" },
+export const HARDWARE = [
+  { title: "A normal PC", body: "The geometry engine needs no graphics card. The AI engine was built on a GTX 1660, a card from 2019." },
+  { title: "A low-cost depth camera", body: "An off-the-shelf Intel RealSense, with software making up the difference to a costly 3D scanner." },
+  { title: "No paid robot options", body: "The software sends one line of text per pick. The robot's own controller plans the move." },
 ];
 
 export const INDUSTRIES = [
-  { name: "Auto components", need: "Machine tending and bin picking for Tier-1/2 suppliers in Chennai, Pune and Gurugram." },
-  { name: "Fasteners & machined parts", need: "Sorting mixed bolts, nuts, brackets and fittings into kits — oriented." },
-  { name: "Castings & forgings", need: "Surface-defect inspection where a human inspector gets tired by 3 pm." },
-  { name: "Packaging & FMCG", need: "PASS / REJECT on the line, handed to the PLC that owns the ejector." },
-  { name: "Electrical & appliances", need: "Kitting and assembly feeding from bulk bins." },
-  { name: "MSME job shops", need: "Retrofit the arm already on the floor instead of buying a ₹40 L+ imported vision system." },
+  { name: "Auto components", need: "Loading machines from bins, for suppliers in Chennai, Pune and Gurugram." },
+  { name: "Electronics lines", need: "Planning SMT lines and finding the bottleneck before buying a machine." },
+  { name: "Fasteners and turned parts", need: "Sorting mixed parts, gauging sizes and catching bad surfaces." },
+  { name: "Castings and forgings", need: "Finding defects at the end of a long shift, when eyes are tired." },
+  { name: "Packaging and FMCG", need: "One OK or reject per item, handed to the PLC that owns the ejector." },
+  { name: "MSME job shops", need: "Adding eyes to the arm already on the floor, not buying a new cell." },
 ];
 
 export const SHOP_FLOOR_DEFAULTS = [
-  "Runs fully offline — no cloud, no internet on the plant floor",
+  "Works offline, with no cloud",
   "Operator screens in English and தமிழ்",
-  "Runs on an existing PC; GPU optional",
-  "Off-the-shelf Intel RealSense depth camera",
-  "Talks to the PLC over Modbus TCP",
-  "Fails closed: unsure parts are left, never guessed",
-  "Every pick and every reject logged with its score",
+  "Unsure parts are left, never guessed",
+  "Every pick and reject is logged",
 ];
 
 export interface Build {
@@ -161,7 +176,6 @@ export interface Build {
   kicker: string;
   summary: string;
   stack: string[];
-  points: string[];
   cta: string;
   link: string;
   image?: string;
@@ -172,11 +186,10 @@ export const SOFTWARE_BUILDS: Build[] = [
   {
     id: "nammaooru",
     name: "NammaOoru",
-    kicker: "Civic tech · Live",
-    summary: "Anonymous civic-issue reporting for Chennai. Every report is geo-matched offline to its GCC ward and assembly constituency, putting corporators and MLAs on the same public scoreboard.",
-    stack: ["React", "Leaflet", "turf.js", "Neon Postgres", "Cloudflare R2", "Vercel"],
-    points: ["200 wards · 16 constituencies", "Zero PII by design", "Tamil-first"],
-    cta: "nammaooru.site",
+    kicker: "Civic tech",
+    summary: "Anonymous civic-issue reporting for Chennai. Each report is matched to its ward and constituency, so the corporator and the MLA share one public scoreboard.",
+    stack: ["React", "Leaflet", "Neon Postgres", "Vercel"],
+    cta: "Visit nammaooru.site",
     link: "https://nammaooru.site",
     image: "/projects/nammaooru-feed.jpg",
     live: true,
@@ -184,10 +197,9 @@ export const SOFTWARE_BUILDS: Build[] = [
   {
     id: "clawguard",
     name: "ClawGuard",
-    kicker: "Open source · AI-agent security",
-    summary: "A default-deny firewall for AI agents. Every tool call is gated before it runs, unusual actions ping your phone for approval, and every decision lands in a hash-chained audit log.",
-    stack: ["TypeScript", "Node", "Zero-dependency core", "Telegram / WhatsApp"],
-    points: ["Default-deny policy", "Human-in-the-loop approvals", "Tamper-evident log"],
+    kicker: "Open source, AI-agent security",
+    summary: "A firewall for AI agents that blocks by default. Unusual actions ping your phone for approval, and every decision goes into a tamper-evident log.",
+    stack: ["TypeScript", "Node", "Telegram", "WhatsApp"],
     cta: "View on GitHub",
     link: "https://github.com/VickyTarun89/clawguard",
     image: "/projects/clawguard-mascot.png",
@@ -195,19 +207,18 @@ export const SOFTWARE_BUILDS: Build[] = [
   {
     id: "crm",
     name: "Construction CRM",
-    kicker: "SaaS · Operations",
-    summary: "A management system for construction workflows — projects, budgets, schedules and site logistics in one place, with natural-language queries over the project data.",
-    stack: ["React", "TypeScript", "Tailwind CSS", "Framer Motion"],
-    points: ["Phase-by-phase tracking", "Budget and schedule health", "AI project queries"],
-    cta: "Open live demo",
+    kicker: "Business software",
+    summary: "Projects, budgets, schedules and site logistics in one place, with plain-language questions over the project data.",
+    stack: ["React", "TypeScript", "Tailwind CSS"],
+    cta: "Open the live demo",
     link: "https://brix-pro-agentrive.vercel.app/",
   },
 ];
 
 export const JOURNEY = [
-  { when: "Aerospace", what: "Aeronautical engineering — fighter-aircraft systems on the Jaguar programme." },
+  { when: "Aerospace", what: "Aeronautical engineering, on systems for the Jaguar fighter aircraft." },
   { when: "United States", what: "Master's study, setbacks, and the resilience built working through them." },
-  { when: "Manufacturing", what: "Manufacturing supervisor at BMU — scaling operations and leading teams on the floor." },
-  { when: "Many industries", what: "Support, HR, real estate, e-commerce — learning how businesses actually run." },
-  { when: "Now", what: "Physical AI: software that lets machines see, decide and act on Indian shop floors." },
+  { when: "Manufacturing", what: "Manufacturing supervisor at BMU, scaling operations and leading teams on the floor." },
+  { when: "Many industries", what: "Support, HR, real estate and e-commerce: learning how businesses actually run." },
+  { when: "Now", what: "Software that lets machines see, decide and act on Indian shop floors." },
 ];

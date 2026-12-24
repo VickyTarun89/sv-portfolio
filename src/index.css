@@ -1,59 +1,57 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 /*
-  Two tones, one palette. Every section picks `tone-dark` or `tone-light`, which
-  re-points the same tokens — so a component written once with bg-background /
-  text-foreground reads correctly on either side of the page.
+  Board green, steel and gold. Every section picks `tone-dark` or `tone-light`, which
+  re-points the same tokens, so a component written once reads correctly on both.
+  Gold carries the buttons and marks on green; on steel it would be unreadable, so
+  `primary` becomes the green there and gold stays available as `--gold`.
 */
 @layer base {
   :root,
   .tone-dark {
-    --background: 220 20% 4%;
-    --foreground: 210 20% 94%;
-    --card: 220 18% 7%;
-    --card-foreground: 210 20% 94%;
-    --popover: 220 18% 7%;
-    --popover-foreground: 210 20% 94%;
-    --primary: 16 100% 56%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 220 16% 11%;
-    --secondary-foreground: 210 20% 94%;
-    --muted: 220 14% 13%;
-    --muted-foreground: 218 11% 62%;
-    --accent: 196 100% 60%;
-    --accent-foreground: 220 20% 4%;
+    --background: 160 58% 6%;
+    --foreground: 150 18% 95%;
+    --card: 160 44% 10%;
+    --card-foreground: 150 18% 95%;
+    --popover: 160 44% 10%;
+    --popover-foreground: 150 18% 95%;
+    --primary: 44 93% 53%;
+    --primary-foreground: 160 60% 7%;
+    --secondary: 160 34% 15%;
+    --secondary-foreground: 150 18% 95%;
+    --muted: 160 30% 15%;
+    --muted-foreground: 154 12% 71%;
+    --accent: 152 54% 50%;
+    --accent-foreground: 160 60% 7%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
-    --border: 220 14% 15%;
-    --input: 220 14% 15%;
-    --ring: 16 100% 56%;
-    --grid-line: 210 20% 94% / 0.045;
-    --radius: 0.75rem;
+    --border: 159 26% 20%;
+    --input: 159 26% 20%;
+    --ring: 44 93% 53%;
+    --gold: 44 93% 53%;
+    --radius: 0.5rem;
   }
 
   .tone-light {
-    --background: 40 14% 95%;
-    --foreground: 222 24% 9%;
+    --background: 154 13% 91%;
+    --foreground: 160 48% 9%;
     --card: 0 0% 100%;
-    --card-foreground: 222 24% 9%;
+    --card-foreground: 160 48% 9%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222 24% 9%;
-    --primary: 16 95% 48%;
+    --popover-foreground: 160 48% 9%;
+    --primary: 159 66% 20%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 40 10% 90%;
-    --secondary-foreground: 222 24% 9%;
-    --muted: 40 10% 89%;
-    --muted-foreground: 220 9% 38%;
-    --accent: 199 89% 38%;
+    --secondary: 154 11% 85%;
+    --secondary-foreground: 160 48% 9%;
+    --muted: 154 11% 85%;
+    --muted-foreground: 160 11% 32%;
+    --accent: 156 72% 28%;
     --accent-foreground: 0 0% 100%;
-    --border: 40 8% 82%;
-    --input: 40 8% 82%;
-    --ring: 16 95% 48%;
-    --grid-line: 222 24% 9% / 0.06;
+    --border: 155 10% 78%;
+    --input: 155 10% 78%;
+    --ring: 159 66% 20%;
   }
 }
 
@@ -64,7 +62,7 @@
 
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 4.5rem;
+    scroll-padding-top: 4rem;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -75,27 +73,22 @@
 
   body {
     @apply bg-background text-foreground font-body antialiased;
-    font-feature-settings: "ss01", "cv11";
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    @apply font-display;
-    letter-spacing: -0.025em;
+  h1, h2, h3, h4 {
+    @apply font-display font-bold;
+    letter-spacing: -0.01em;
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid hsl(var(--gold));
+    outline-offset: 3px;
   }
 
   ::selection {
-    background: hsl(16 100% 56% / 0.3);
-  }
-
-  ::-webkit-scrollbar {
-    width: 8px;
-  }
-  ::-webkit-scrollbar-track {
-    background: hsl(220 20% 4%);
-  }
-  ::-webkit-scrollbar-thumb {
-    background: hsl(218 11% 30%);
-    border-radius: 4px;
+    background: hsl(var(--gold) / 0.35);
   }
 }
 
@@ -106,27 +99,18 @@
     color: hsl(var(--foreground));
   }
 
-  .eyebrow {
-    @apply font-mono text-[11px] uppercase tracking-[0.22em] text-primary;
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-md px-6 font-display text-lg font-semibold transition;
+  }
+  .btn-solid {
+    @apply bg-primary text-primary-foreground hover:brightness-110;
+  }
+  .btn-line {
+    @apply border border-foreground/30 hover:border-foreground/70;
   }
 
-  .bg-blueprint {
-    background-image:
-      linear-gradient(hsl(var(--grid-line)) 1px, transparent 1px),
-      linear-gradient(90deg, hsl(var(--grid-line)) 1px, transparent 1px);
-    background-size: 56px 56px;
-  }
-
-  .fade-edges {
-    mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
-    -webkit-mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
-  }
-
-  .hairline {
-    @apply border border-border;
-  }
-
-  .text-balance {
-    text-wrap: balance;
+  /* the conveyor under the ride: belt links, drawn once */
+  .belt {
+    background: repeating-linear-gradient(90deg, #04100c 0 15px, #1c3b30 15px 17px);
   }
 }
