@@ -1,5 +1,5 @@
-import { Linkedin, Mail } from "lucide-react";
-import { JOURNEY } from "@/data/portfolio";
+import { Linkedin, Mail, MessageCircle } from "lucide-react";
+import { JOURNEY, WHATSAPP } from "@/data/portfolio";
 import { Container, Reveal, Section } from "./primitives";
 import { Board } from "./Ride";
 
@@ -37,7 +37,8 @@ export const Contact = () => (
           it would take.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <a href="mailto:shreevigneshm@gmail.com?subject=Vision%20enquiry%20for%20our%20line" className="btn btn-solid"><Mail size={20} aria-hidden /> shreevigneshm@gmail.com</a>
+          <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="btn btn-solid"><MessageCircle size={20} aria-hidden /> WhatsApp me</a>
+          <a href="mailto:shreevigneshm@gmail.com?subject=Vision%20enquiry%20for%20our%20line" className="btn btn-line"><Mail size={20} aria-hidden /> shreevigneshm@gmail.com</a>
           <a href="https://www.linkedin.com/in/shree-vignesh-m/" target="_blank" rel="noopener noreferrer" className="btn btn-line"><Linkedin size={20} aria-hidden /> LinkedIn</a>
         </div>
       </Reveal>

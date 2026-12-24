@@ -1,8 +1,17 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
-import { STOPS } from "@/data/portfolio";
+import { readFileSync } from "node:fs";
+import { STOPS, WHATSAPP } from "@/data/portfolio";
 import { aim } from "@/components/site/factory/camera";
 import { Kit, drawLine } from "@/components/site/factory/kit";
+
+describe("the WhatsApp link", () => {
+  it("uses the number the page gives to search engines", () => {
+    const listed = [...readFileSync("index.html", "utf8").matchAll(/"telephone": "([^"]+)"/g)].map((m) => m[1].replace(/\D/g, ""));
+    expect(listed.length).toBeGreaterThan(0);
+    listed.forEach((n) => expect(new URL(WHATSAPP).pathname).toBe(`/${n}`));
+  });
+});
 
 describe("the live factory line", () => {
   const line = drawLine(new Kit());

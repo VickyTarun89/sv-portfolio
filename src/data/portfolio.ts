@@ -222,3 +222,6 @@ export const JOURNEY = [
   { when: "Many industries", what: "Support, HR, real estate and e-commerce: learning how businesses actually run." },
   { when: "Now", what: "Software that lets machines see, decide and act on Indian shop floors." },
 ];
+
+/** Opens a WhatsApp chat with the first line already written. The same number is in index.html's search data. */
+export const WHATSAPP = `https://wa.me/919500660248?text=${encodeURIComponent("Hi Vignesh, I saw your website and would like to discuss our line.")}`;

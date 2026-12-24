@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, MessageCircle, X } from "lucide-react";
+import { WHATSAPP } from "@/data/portfolio";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
@@ -52,6 +53,10 @@ const Nav = () => {
             className="hidden rounded-md bg-primary px-4 py-2 font-semibold text-primary-foreground transition hover:brightness-110 sm:inline-block"
           >
             Discuss your line
+          </a>
+          <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" aria-label="Message me on WhatsApp"
+            className="grid h-11 w-11 place-items-center rounded-md text-primary sm:hidden">
+            <MessageCircle size={22} aria-hidden />
           </a>
           <button
             type="button"
