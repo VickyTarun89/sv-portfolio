@@ -1,5 +1,6 @@
 import Nav from "@/components/site/Nav";
 import Ride from "@/components/site/Ride";
+import Simulator from "@/components/site/Simulator";
 import Engines from "@/components/site/Engines";
 import Arms from "@/components/site/Arms";
 import Industries from "@/components/site/Industries";
@@ -10,7 +11,7 @@ import { About, Contact } from "@/components/site/AboutContact";
 const Index = () => (
   <>
     <a
-      href="#engines"
+      href="#simulator"
       className="sr-only z-[60] rounded bg-primary px-3 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
     >
       Skip the ride
@@ -18,6 +19,7 @@ const Index = () => (
     <Nav />
     <main className="overflow-x-clip">
       <Ride />
+      <Simulator />
       <Engines />
       <Arms />
       <Industries />

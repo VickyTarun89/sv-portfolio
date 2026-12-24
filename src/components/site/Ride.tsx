@@ -5,7 +5,7 @@ import { SIM_BARS, STOPS, type Stop } from "@/data/portfolio";
 import { useIsLinkedInApp } from "@/hooks/useIsLinkedInApp";
 import { cn } from "@/lib/utils";
 import { ArmMedia, InspectMedia, SimMedia } from "./StopMedia";
-import { useFlight } from "./useFlight";
+import { useFactory } from "./factory/useFactory";
 
 /*
   Ride the line: one tall section with a screen that stays put. Scrolling flies the camera
@@ -54,11 +54,13 @@ const SimBars = () => (
   </dl>
 );
 
-const StopText = ({ stop }: { stop: Stop }) => (
+/** `live`: on screen now, so what can be clicked may be reached from the keyboard. */
+const StopText = ({ stop, live = true }: { stop: Stop; live?: boolean }) => (
   <>
     <h2 className="text-[2rem] sm:text-5xl xl:text-6xl">{stop.title}</h2>
     <p className="mt-3 max-w-[46ch] text-base leading-relaxed text-foreground/80 sm:mt-5 sm:text-lg">{stop.body}</p>
     {stop.id === "simulate" && <SimBars />}
+    {stop.id === "simulate" && <a href="#simulator" tabIndex={live ? undefined : -1} className="btn btn-solid mt-5 self-start sm:mt-6">Run it yourself</a>}
     <p className="mt-4 max-w-[46ch] border-l-[3px] border-primary pl-3 text-[15px] leading-snug text-foreground/70 sm:mt-6 sm:text-base">{stop.proof}</p>
   </>
 );
@@ -92,7 +94,7 @@ const StillRide = () => (
       <div key={s.id} id={`stop-${s.id}`} className="grid border-t border-border lg:grid-cols-[38fr_62fr]">
         <div className="self-center px-4 py-10 sm:px-8"><StopText stop={s} /></div>
         <div className="aspect-[16/10] overflow-hidden">
-          {s.id === "plan" ? <img src="/line/wide/060.webp" alt="A sample electronics line in a factory hall" className="h-full w-full object-cover" /> : media(s.id, false, false, true)}
+          {s.id === "plan" ? <img src="/line/hall-plan.webp" alt="A sample electronics line in a factory hall" className="h-full w-full object-cover" /> : media(s.id, false, false, true)}
         </div>
       </div>
     ))}
@@ -125,7 +127,7 @@ const ScrollRide = () => {
   const gates = useRef<(HTMLDivElement | null)[]>([]);
   const board = useRef<HTMLDivElement>(null);
   const [stop, setStop] = useState(-1); // -1 = the hero
-  const flight = useFlight(canvas);
+  const { hall, live } = useFactory(canvas);
 
   useEffect(() => {
     const el = section.current;
@@ -138,13 +140,11 @@ const ScrollRide = () => {
       length = Math.max(1, el.offsetHeight - window.innerHeight);
       width = el.clientWidth;
     };
-    const target = () => {
-      const p = clamp((window.scrollY - top) / length);
-      return p < FLIGHT_END ? flight.current.settle(p / FLIGHT_END) * FLIGHT_END : p;
-    };
+    const target = () => clamp((window.scrollY - top) / length);
 
     const paint = (p: number) => {
-      if (p <= FLIGHT_END + WIPE) flight.current.draw(clamp(p / FLIGHT_END));
+      hall.fly(clamp(p / FLIGHT_END));
+      hall.show(p < WIPES[0] + WIPE); // the first gate covers it
       if (hero.current) {
         const out = ease(p, 0.05, 0.13);
         hero.current.style.opacity = String(1 - out);
@@ -169,13 +169,22 @@ const ScrollRide = () => {
       setStop(p < 0.15 ? -1 : WIPES.filter((at) => p >= at + WIPE).length);
     };
 
-    // Follows the scroll with a little weight, and stops drawing once it has caught up.
+    // Follows the scroll like something with weight: it gathers speed and slows down, never jerks.
+    // Stops once it has caught up.
+    const PULL = 11;
+    let speed = 0;
     let then = 0;
     const step = (now: number) => {
       const to = target();
       const dt = Math.min(0.1, (now - then) / 1000);
       then = now;
-      shown = shown < 0 || Math.abs(to - shown) < 0.00015 ? to : shown + (to - shown) * (1 - Math.exp(-dt * 9));
+      if (shown < 0) { shown = to; speed = 0; }
+      const gap = shown - to; // a critically damped spring, solved exactly so it is the same at any frame rate
+      const push = speed + PULL * gap;
+      const fade = Math.exp(-PULL * dt);
+      shown = to + (gap + push * dt) * fade;
+      speed = (speed - PULL * push * dt) * fade;
+      if (Math.abs(shown - to) < 0.00005 && Math.abs(speed) < 0.0005) { shown = to; speed = 0; }
       paint(shown);
       id = shown === to ? 0 : requestAnimationFrame(step);
     };
@@ -185,7 +194,7 @@ const ScrollRide = () => {
     window.addEventListener("scroll", wake, { passive: true });
     window.addEventListener("resize", resized);
     return () => { cancelAnimationFrame(id); window.removeEventListener("scroll", wake); window.removeEventListener("resize", resized); };
-  }, [flight]);
+  }, [hall]);
 
   const goTo = (i: number) => {
     const el = section.current;
@@ -196,8 +205,12 @@ const ScrollRide = () => {
     <section id="line" ref={section} className="tone-dark relative h-[560vh] sm:h-[680vh]" aria-label="The line">
       <div className="sticky top-0 h-[100svh] overflow-hidden">
         <div className="absolute inset-x-0 bottom-[84px] top-0">
-          <img src="/line/wide/000.webp" alt="" className="absolute inset-0 h-full w-full object-cover portrait:hidden" />
-          <canvas ref={canvas} className="absolute inset-0 h-full w-full" role="img" aria-label="A flight down a sample electronics line of 14 machines in a factory hall" />
+          {/* The first view as a still: seen until the live hall is ready, and kept where there is no 3D. */}
+          <picture>
+            <source media="(max-aspect-ratio: 85/100)" srcSet="/line/hall-tall.webp" />
+            <img src="/line/hall-wide.webp" alt="" className="absolute inset-0 h-full w-full object-cover" />
+          </picture>
+          <canvas ref={canvas} className={cn("absolute inset-0 h-full w-full transition-opacity duration-700", !live && "opacity-0")} role="img" aria-label="A flight down a sample electronics line of 11 machines, running in a factory hall" />
           <div className="absolute inset-0 bg-[linear-gradient(to_bottom,#04110df5_0%,#04110dd9_42%,transparent_68%)] lg:bg-[linear-gradient(100deg,#04110df5_0%,#04110dcc_32%,transparent_60%)]" />
 
           <div ref={hero} className="absolute inset-x-0 top-0 px-4 pt-[92px] sm:px-[5vw] sm:pt-[13vh]">
@@ -217,7 +230,7 @@ const ScrollRide = () => {
             <div key={s.id} ref={(n) => (layers.current[i] = n)} style={{ transform: "translateX(100%)" }} className="absolute inset-0 overflow-hidden will-change-transform">
             <div ref={(n) => (sheets.current[i] = n)} className="tone-dark absolute inset-0 grid grid-rows-[minmax(0,1fr)_auto] lg:grid-cols-[38fr_62fr] lg:grid-rows-1 will-change-transform">
               <div className="row-start-2 flex min-h-0 flex-col justify-start px-4 py-5 sm:px-[5vw] lg:row-start-1 lg:justify-center lg:pr-10 lg:pt-16">
-                <StopText stop={s} />
+                <StopText stop={s} live={stop === i + 1} />
               </div>
               <div className="min-h-0 pt-16 lg:pt-0">{media(s.id as keyof typeof MEDIA, stop === i + 1, stop >= i)}</div>
             </div>

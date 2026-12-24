@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 
 const LINKS = [
   { href: "#line", label: "The line" },
+  { href: "#simulator", label: "Simulator" },
   { href: "#engines", label: "AI or not" },
   { href: "#arms", label: "Robots" },
   { href: "#industries", label: "Industries" },

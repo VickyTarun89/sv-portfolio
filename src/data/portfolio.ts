@@ -22,7 +22,7 @@ export const STOPS: Stop[] = [
     sub: "the line",
     title: "Plan the line. Prove it fits.",
     body: "A desktop app that builds an electronics line machine by machine, checks it against the real floor and prints a dimensioned drawing. It works with no internet.",
-    proof: "You are flying through a sample line drawn by the app: 14 machines, 14.8 m.",
+    proof: "The line you see is a sample: 11 machines, 15 m.",
   },
   {
     id: "simulate",
